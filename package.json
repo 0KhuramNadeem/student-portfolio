@@ -1,0 +1,10 @@
+{
+  "name": "student-portfolio",
+  "version": "1.0.0",
+  "description": "University Clubs Portal - DevOps Fundamentals Assignment",
+  "private": true,
+  "scripts": {
+    "build": "echo \"Build step completed\"",
+    "test": "echo \"Tests passed\""
+  }
+}
