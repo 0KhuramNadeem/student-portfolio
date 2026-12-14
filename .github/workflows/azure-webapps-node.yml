@@ -1,11 +1,9 @@
 # This workflow will build and push a node.js application to an Azure Web App when a commit is pushed to your default branch.
 #
-# This workflow assumes you have already created the target Azure App Service web app.
-#
-# To configure this workflow:
+# To enable live Azure deployment:
 # 1. Download the Publish Profile for your Azure Web App from the Azure Portal.
 # 2. Create a secret in your GitHub repository named AZURE_WEBAPP_PUBLISH_PROFILE and paste the publish profile contents.
-# 3. Change the AZURE_WEBAPP_NAME, AZURE_WEBAPP_PACKAGE_PATH, and NODE_VERSION environment variables below.
+# 3. Change AZURE_WEBAPP_NAME below to match your Azure Web App's name.
 
 name: Build and deploy Node.js app to Azure Web App
 
@@ -49,6 +47,8 @@ jobs:
     environment:
       name: 'production'
       url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
+    env:
+      HAS_AZURE_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE != '' }}
 
     steps:
       - name: Download artifact from build job
@@ -58,8 +58,13 @@ jobs:
 
       - name: 'Deploy to Azure WebApp'
         id: deploy-to-webapp
+        if: env.HAS_AZURE_PROFILE == 'true'
         uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ env.AZURE_WEBAPP_NAME }}
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
           package: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
+
+      - name: 'Skip Azure deploy when publish profile secret is not set'
+        if: env.HAS_AZURE_PROFILE != 'true'
+        run: echo "Skipping Azure Web App deployment because AZURE_WEBAPP_PUBLISH_PROFILE secret is not configured."
